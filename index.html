@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hojiakbar — vizitka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#006cff;
+  --bg:#e9eef6;
+  --text:#303943;
+  --muted:#5d6770;
+  --link:#0a5fd8;
+  --sh-dark:rgba(163,177,198,.65);
+  --sh-light:rgba(255,255,255,.95);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;display:flex;justify-content:center;align-items:center;
+  padding:48px 16px;overflow-x:hidden;
+  /* och pastel fon */
+  background:
+    radial-gradient(circle at 12% 15%,#d9e8ff 0,transparent 45%),
+    radial-gradient(circle at 88% 20%,#eadcff 0,transparent 42%),
+    radial-gradient(circle at 80% 90%,#d4f3ea 0,transparent 45%),
+    radial-gradient(circle at 10% 88%,#ffe6d6 0,transparent 40%),
+    #e9eef6;
+  background-attachment:fixed;
+  font-family:'Poppins',system-ui,sans-serif;color:var(--text);
+}
+
+/* ===== Orqa fon doiralari ===== */
+.bg-circle{
+  position:fixed;border-radius:50%;z-index:-5;
+  box-shadow:15px 15px 30px rgba(163,177,198,.45),-15px -15px 30px rgba(255,255,255,.85);
+  animation:floating 6s ease-in-out infinite;
+}
+.bg1{width:190px;height:190px;top:7%;left:7%;background:linear-gradient(145deg,#e4efff,#cfe0fb)}
+.bg2{width:130px;height:130px;right:8%;bottom:8%;background:linear-gradient(145deg,#e9ddff,#d6c8f7);animation-delay:1.5s}
+.bg3{width:55px;height:55px;right:20%;top:22%;background:linear-gradient(145deg,#dff7ee,#c3ecdd);animation-delay:3s}
+@keyframes floating{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+
+/* ===== 3D aylanuvchi karta ===== */
+.card-wrapper{width:420px;max-width:100%;perspective:1600px}
+.card{display:grid;grid-template-rows:100%;transform-style:preserve-3d;transform:rotateY(0deg)}
+.card.busy{will-change:transform;pointer-events:none}
+.face{
+  grid-area:1/1;align-self:center;padding:40px 34px;border-radius:35px;
+  background:linear-gradient(160deg,#f1f5fb,#e7edf6 60%,#eaf0f7);
+  box-shadow:20px 20px 40px rgba(163,177,198,.55),-20px -20px 40px rgba(255,255,255,.95);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+}
+.side-b{transform:rotateY(180deg)}
+.face[hidden]{display:none}
+.face[inert]{pointer-events:none}
+
+/* ===== Profil ===== */
+.head{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.logo{
+  width:96px;height:96px;border-radius:50%;
+  background:linear-gradient(145deg,#f4f8ff,#dbe7fb);
+  box-shadow:9px 9px 18px var(--sh-dark),-9px -9px 18px var(--sh-light);
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;font-weight:700;color:var(--accent);transition:.4s ease;
+}
+.logo:hover{transform:translateY(-5px) rotate(8deg)}
+h1{margin-top:8px;font-size:27px;font-weight:700}
+.role{font-size:13px;color:var(--muted)}
+.status{
+  display:flex;align-items:center;gap:8px;margin-top:6px;padding:7px 16px;border-radius:20px;
+  background:#e3f4ee;font-size:12px;font-weight:500;
+  box-shadow:inset 6px 6px 12px rgba(150,190,175,.45),inset -6px -6px 12px rgba(255,255,255,.95);
+}
+.status i{width:8px;height:8px;border-radius:4px;background:#1fbf8f;box-shadow:0 0 0 0 rgba(31,191,143,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(31,191,143,0)}100%{box-shadow:0 0 0 0 rgba(31,191,143,0)}}
+.bio{text-align:center;font-size:13px;line-height:1.7;color:var(--muted)}
+
+/* rangli teglar */
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.tags span{
+  padding:6px 14px;border-radius:14px;font-size:12px;font-weight:600;
+  box-shadow:4px 4px 8px rgba(163,177,198,.5),-4px -4px 8px var(--sh-light);
+}
+.tags span:nth-child(1){background:#dff0e8;color:#1b7a58}
+.tags span:nth-child(2){background:#dbe8ff;color:#1d56c4}
+.tags span:nth-child(3){background:#fff1cc;color:#8a6200}
+.tags span:nth-child(4){background:#ece0ff;color:#6a3fc2}
+
+/* ===== Aylanuvchi nur (elektr chegara) =====
+   .ring o'rami: --r (burchak radiusi), --c1/--c2/--c3 (nur ranglari)
+   .always — doim aylanadi; aks holda faqat hover/fokusda */
+.ring{
+  position:relative;border-radius:var(--r,20px);
+  --c1:#00eaff;--c2:#00aaff;--c3:#006cff;
+}
+.ring-border,.ring-glow{position:absolute;pointer-events:none;opacity:0;transition:opacity .25s ease;overflow:hidden}
+.ring-border{inset:-3px;border-radius:calc(var(--r,20px) + 3px)}
+.ring-glow{inset:-5px;border-radius:calc(var(--r,20px) + 5px);filter:blur(8px)}
+.ring-border::before,.ring-glow::before{
+  content:"";position:absolute;left:50%;top:50%;width:160%;aspect-ratio:1;
+  transform:translate(-50%,-50%) rotate(0deg);
+  background:conic-gradient(from 0deg,transparent 0deg,transparent 10deg,var(--c1) 60deg,var(--c2) 100deg,var(--c3) 140deg,transparent 190deg,transparent 360deg);
+  animation:ringRotate 2s linear infinite;
+}
+.ring-border::after{content:"";position:absolute;inset:3px;border-radius:var(--r,20px);background:#e9eef6}
+.ring:hover .ring-border,.ring:focus-within .ring-border,.ring.always .ring-border{opacity:1}
+.ring:hover .ring-glow,.ring:focus-within .ring-glow,.ring.always .ring-glow{opacity:.65}
+@keyframes ringRotate{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* ranglar to'plamlari */
+.c-blue  {--c1:#00eaff;--c2:#00aaff;--c3:#006cff}
+.c-pink  {--c1:#ff9ad5;--c2:#ff5fa8;--c3:#c13cff}
+.c-violet{--c1:#c9a8ff;--c2:#8f6bff;--c3:#5a3bff}
+.c-mint  {--c1:#9dffd6;--c2:#2fe0a8;--c3:#00a67e}
+.c-amber {--c1:#ffe08a;--c2:#ffb12e;--c3:#ff7a1a}
+
+/* info kartalar */
+.info{width:100%;display:flex;flex-wrap:wrap;gap:14px}
+.info .ring{flex:1;min-width:150px}
+.info-box{
+  position:relative;z-index:1;height:100%;padding:16px 18px;border-radius:20px;
+  box-shadow:inset 6px 6px 12px rgba(163,177,198,.45),inset -6px -6px 12px var(--sh-light);
+}
+.info .c-blue  .info-box{background:#e1ecff}
+.info .c-violet .info-box{background:#ebe3ff}
+.info-box h3{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--link)}
+.info .c-violet .info-box h3{color:#6a3fc2}
+.info-box p{margin-top:6px;font-size:13px;line-height:1.5}
+
+/* ===== Havola tugmalari ===== */
+.links{width:100%;display:flex;flex-direction:column;gap:18px;margin-top:4px}
+.links .ring{--r:17px}
+.nbtn{
+  position:relative;z-index:1;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:14px;
+  height:56px;padding:0 20px 0 12px;border-radius:17px;text-decoration:none;
+  font-size:14px;letter-spacing:.3px;font-weight:600;
+  background:var(--bgbtn,#eef2f9);color:var(--tc,var(--link));
+  box-shadow:8px 8px 16px var(--sh-dark),-8px -8px 16px var(--sh-light);
+  transition:.3s ease;
+}
+.nbtn .ico{
+  flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--ic,#dbe8ff);transition:.3s ease;
+}
+.nbtn span.t{flex:1}
+.nbtn small{font-size:12px;font-weight:500;opacity:.85}
+.nbtn::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(110deg,var(--f1,#006cff),var(--f2,#0a84ff),var(--f1,#006cff));background-size:200% 100%;
+  transform:translateY(100%);transition:transform .35s ease;
+}
+.nbtn:hover::before,.nbtn:focus-visible::before{transform:translateY(0);animation:btnmove 1.5s linear infinite}
+.nbtn:hover,.nbtn:focus-visible{color:#fff;transform:translateY(-3px);outline:none}
+.nbtn:hover .ico,.nbtn:focus-visible .ico{background:rgba(255,255,255,.22)}
+.nbtn:active{transform:scale(.97)}
+@keyframes btnmove{from{background-position:0 50%}to{background-position:200% 50%}}
+
+/* tugma ranglari (och tonlar) */
+.tg  {--bgbtn:#dcebff;--ic:#bcd8ff;--tc:#0a5fd8;--f1:#006cff;--f2:#0a84ff}
+.ig  {--bgbtn:#ffe3f0;--ic:#ffc6e0;--tc:#c2306f;--f1:#e8408a;--f2:#b83cf0}
+.gh  {--bgbtn:#e8e0ff;--ic:#d2c4ff;--tc:#5a3bc4;--f1:#7a55ff;--f2:#5a3bff}
+.web {--bgbtn:#d9f5ea;--ic:#b7ebd6;--tc:#157a5a;--f1:#0fb98a;--f2:#00916c}
+.mail{--bgbtn:#fff0cf;--ic:#ffe0a0;--tc:#9a6200;--f1:#f59e0b;--f2:#e56b00}
+
+/* menyu ochuvchi tugmalar (button) */
+button.nbtn{width:100%;border:none;font-family:inherit;cursor:pointer;text-align:left}
+.nbtn .chev{flex:none;opacity:.6;transition:transform .3s ease}
+.nbtn:hover .chev,.nbtn:focus-visible .chev{transform:translateX(4px);opacity:1}
+.face .logo svg{width:30px;height:30px}
+
+.copy{font-size:12px;color:var(--muted)}
+
+/* ===== Aylantirish tugmasi ===== */
+.switch-area{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
+.switch-area .ring{--r:50%;border-radius:50%}
+.switch-circle{
+  position:relative;z-index:1;width:56px;height:56px;border:none;border-radius:50%;
+  background:#eef2f9;color:#0072ff;cursor:pointer;
+  display:flex;justify-content:center;align-items:center;
+  box-shadow:7px 7px 14px var(--sh-dark),-7px -7px 14px var(--sh-light);transition:.35s ease;
+}
+.switch-circle svg{width:22px;height:22px}
+.switch-circle:hover,.switch-circle:focus-visible{
+  color:#fff;background:#0072ff;transform:rotate(180deg) scale(1.08);
+  box-shadow:0 8px 25px rgba(0,114,255,.35);outline:none;
+}
+.switch-circle:active{transform:scale(.9)}
+
+/* ===== Orqa yuz ===== */
+.face h2{font-size:22px;text-align:center}
+.face .sub{margin-top:-14px;font-size:13px;color:var(--muted);text-align:center}
+
+/* ===== "Ruxsat yo'q" xabari ===== */
+.toast{
+  position:fixed;left:50%;bottom:28px;z-index:50;max-width:calc(100% - 32px);
+  display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:18px;
+  background:linear-gradient(160deg,#f6f9fe,#e7edf6);color:var(--text);font-size:13px;font-weight:500;line-height:1.4;
+  box-shadow:10px 10px 22px var(--sh-dark),-8px -8px 18px var(--sh-light);
+  opacity:0;pointer-events:none;transform:translate(-50%,24px) scale(.94);
+  transition:opacity .3s ease,transform .45s cubic-bezier(.2,.9,.3,1.25);
+}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast .lock{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ffd6e6;color:#c2306f}
+.ring.shake{animation:shake .45s ease}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+@media (max-width:460px){.face{padding:32px 22px}}
+@media (prefers-reduced-motion:reduce){
+  .bg-circle,.ring-border::before,.ring-glow::before,.nbtn:hover::before,.status i{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-circle bg1"></div>
+<div class="bg-circle bg2"></div>
+<div class="bg-circle bg3"></div>
+
+<div class="card-wrapper">
+  <div class="card" id="card">
+
+    <!-- ===== OLD YUZ ===== -->
+    <section class="face" data-face="front">
+      <div class="head">
+        <div class="logo">H</div>
+        <h1>Hojiakbar</h1>
+        <div class="role">Full-stack dasturchi · Andijon, O‘zbekiston</div>
+        <div class="status"><i></i>Yangi loyihalar uchun ochiq</div>
+      </div>
+
+      <p class="bio">Django va Python asosida web tizimlar, Telegram botlar va boshqaruv panellari yarataman. G‘oyadan tayyor, ishlaydigan mahsulotgacha.</p>
+
+      <div class="tags"><span>Django</span><span>Python</span><span>JavaScript</span><span>aiogram</span></div>
+
+      <div class="info">
+        <div class="ring c-blue">
+          <div class="ring-glow"></div><div class="ring-border"></div>
+          <div class="info-box"><h3>Backend</h3><p>Django, REST, ma’lumotlar bazasi</p></div>
+        </div>
+        <div class="ring c-violet">
+          <div class="ring-glow"></div><div class="ring-border"></div>
+          <div class="info-box"><h3>Frontend</h3><p>JavaScript, tez va ixcham interfeys</p></div>
+        </div>
+      </div>
+
+      <div class="switch-area">
+        <span>Men bilan bog‘lanish</span>
+        <div class="ring always c-blue">
+          <div class="ring-glow"></div><div class="ring-border"></div>
+          <button type="button" class="switch-circle" data-go="contacts" aria-label="Bog‘lanish joylarini ko‘rish">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="copy">© Hojiakbar</div>
+    </section>
+
+    <!-- ===== ORQA YUZ: bog'lanish ===== -->
+    <section class="face" data-face="contacts" hidden>
+      <div class="logo" style="width:72px;height:72px;font-size:30px">H</div>
+      <h2>Men bilan bog‘lanish</h2>
+      <p class="sub">Qulay bo‘lgan joyda yozing</p>
+
+      <div class="links">
+        <div class="ring always c-blue"><div class="ring-glow"></div><div class="ring-border"></div>
+          <button type="button" class="nbtn tg" data-go="telegram"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 3z"/><path d="m9 13 12-9"/></svg></span><span class="t">Telegram</span><small>@Erknv_210</small><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <div class="ring always c-pink"><div class="ring-glow"></div><div class="ring-border"></div>
+          <button type="button" class="nbtn ig" data-go="instagram"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8"/></svg></span><span class="t">Instagram</span><small>@khojiakbarf</small><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <div class="ring always c-violet"><div class="ring-glow"></div><div class="ring-border"></div>
+          <button type="button" class="nbtn gh" data-go="github"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m14 4-4 16"/></svg></span><span class="t">GitHub</span><small>Erkinovvv33</small><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <div class="ring always c-mint"><div class="ring-glow"></div><div class="ring-border"></div>
+          <button type="button" class="nbtn web" data-locked><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg></span><span class="t">Portfolio sayt</span><small>tez orada</small><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
+        <div class="ring always c-amber"><div class="ring-glow"></div><div class="ring-border"></div>
+          <button type="button" class="nbtn mail" data-go="mail"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span class="t">Email</span><small>relbay87@gmail.com</small><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      </div>
+
+      <div class="switch-area">
+        <span>Orqaga</span>
+        <div class="ring always c-blue">
+          <div class="ring-glow"></div><div class="ring-border"></div>
+          <button type="button" class="switch-circle" data-back aria-label="Orqaga">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ===== HAVOLALAR VA MENYULAR — shu yerda o‘zingiznikiga almashtiring =====
+     har bir element: [ikonka, sarlavha, ko‘rinadigan matn, havola] — havola null bo‘lsa, bosilganda "ruxsat yo‘q" xabari chiqadi */
+  const MENUS = {
+    telegram: {cls:'tg', ring:'c-blue', title:'Telegram', sub:'Telegram orqali yozing', items:[
+      ['chat','Xabar yozish','@Erknv_210','https://t.me/Erknv_210'],
+      ['user','Profilni ochish','@Erknv_210','https://t.me/Erknv_210'],
+      ['megaphone','Telegram kanal','yopiq',null],
+      ['bot','Telegram bot','yopiq',null]]},
+    instagram: {cls:'ig', ring:'c-pink', title:'Instagram', sub:'Instagramda kuzatib boring', items:[
+      ['user','Profil','@khojiakbarf','https://instagram.com/khojiakbarf'],
+      ['chat','Direct xabar','DM yozish','https://ig.me/m/khojiakbarf']]},
+    github: {cls:'gh', ring:'c-violet', title:'GitHub', sub:'Kod va loyihalarim', items:[
+      ['user','Profil','Erkinovvv33','https://github.com/Erkinovvv33'],
+      ['folder','Loyihalar','repositories','https://github.com/Erkinovvv33?tab=repositories']]},
+    mail: {cls:'mail', ring:'c-amber', title:'Email', sub:'Xat yuboring', items:[
+      ['mail','Email yozish','relbay87@gmail.com','mailto:relbay87@gmail.com'],
+      ['briefcase','Ish taklifi','taklif yuborish','mailto:relbay87@gmail.com?subject=Ish%20taklifi'],
+      ['chat','Savol berish','savol','mailto:relbay87@gmail.com?subject=Savol']]}
+  };
+
+  const ICONS = {
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    megaphone:'<path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M19 9a4 4 0 0 1 0 6"/>',
+    bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
+    chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/>',
+    film:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+    folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2l-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>',
+    link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+    briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>'
+  };
+  const svg = p => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const ring = (c, inner) => `<div class="ring always ${c}"><div class="ring-glow"></div><div class="ring-border"></div>${inner}</div>`;
+
+  const card = document.getElementById('card');
+
+  /* ===== "Ruxsat yo‘q" xabari ===== */
+  const LOCK_TEXT = 'Hojiakbar buning uchun sizga ruxsat bermagan';
+  document.body.insertAdjacentHTML('beforeend',
+    `<div class="toast" id="toast" role="status" aria-live="polite"><span class="lock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>${LOCK_TEXT}</span></div>`);
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function denied(btn){
+    const r = btn.closest('.ring');
+    if (r){ r.classList.remove('shake'); void r.offsetWidth; r.classList.add('shake'); }
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+
+  /* ===== Menyu sahifalarini yaratish (Telegram, Instagram, ...) ===== */
+  for (const [id, m] of Object.entries(MENUS)) {
+    const brandIcon = document.querySelector(`[data-go="${id}"] .ico`).innerHTML;
+    const items = m.items.map(([ic, label, hint, href]) => ring(m.ring,
+      (href
+        ? `<a class="nbtn ${m.cls}" href="${href}" target="_blank" rel="noopener">`
+        : `<button type="button" class="nbtn ${m.cls}" data-locked>`) +
+      `<span class="ico">${svg(ICONS[ic])}</span><span class="t">${label}</span><small>${hint}</small>` +
+      (href ? '</a>' : '</button>')
+    )).join('');
+    card.insertAdjacentHTML('beforeend', `
+      <section class="face ${m.cls}" data-face="${id}" hidden>
+        <div class="logo" style="width:72px;height:72px;color:var(--tc);background:linear-gradient(145deg,#fff,var(--ic))">${brandIcon}</div>
+        <h2>${m.title}</h2>
+        <p class="sub">${m.sub}</p>
+        <div class="links">${items}</div>
+        <div class="switch-area"><span>Orqaga</span>
+          ${ring('c-blue', `<button type="button" class="switch-circle" data-back aria-label="Orqaga"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>`)}
+        </div>
+      </section>`);
+  }
+
+  /* ===== 3D aylanish ===== */
+  const faces = {};
+  card.querySelectorAll('[data-face]').forEach(f => faces[f.dataset.face] = f);
+  Object.values(faces).forEach(f => { f.inert = f.hidden; });
+
+  const DURATION = 900;                         // ms
+  const EASE = 'cubic-bezier(.65,0,.35,1)';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isBack = a => (Math.abs(a) / 180) % 2 === 1;   // karta orqa tomonga qaragan-qaramaganligi
+
+  let angle = 0, current = 'front', busy = false;
+  const stack = ['front'];
+
+  function flipTo(id, dir){
+    const from = faces[current], to = faces[id];
+    const a0 = angle, a1 = angle + dir * 180;
+    busy = true;
+    from.classList.toggle('side-b', isBack(a0));
+    to.classList.toggle('side-b', isBack(a1));
+    to.hidden = false;
+    from.inert = to.inert = true;
+    const h0 = from.offsetHeight, h1 = to.offsetHeight;   // karta balandligi ham silliq o‘zgaradi
+
+    card.classList.add('busy');
+    card.style.transform = `rotateY(${a1}deg)`;
+    card.style.height = h1 + 'px';
+
+    const anim = card.animate([
+      { transform: `rotateY(${a0}deg) scale(1)`, height: h0 + 'px' },
+      { transform: `rotateY(${(a0 + a1) / 2}deg) scale(.94)`, offset: .5 },
+      { transform: `rotateY(${a1}deg) scale(1)`, height: h1 + 'px' }
+    ], { duration: reduce ? 1 : DURATION, easing: EASE });
+
+    const done = () => {
+      card.classList.remove('busy');
+      card.style.height = '';
+      from.hidden = true;
+      to.inert = false;
+      angle = a1; current = id; busy = false;
+      to.querySelector('.switch-circle').focus({preventScroll:true});
+    };
+    anim.onfinish = done; anim.oncancel = done;
+  }
+
+  function open(id){ if (busy || !faces[id]) return; stack.push(id); flipTo(id, 1); }
+  function back(){ if (busy || stack.length < 2) return; stack.pop(); flipTo(stack[stack.length - 1], -1); }
+
+  card.addEventListener('click', e => {
+    const lk = e.target.closest('[data-locked]');
+    if (lk) return denied(lk);
+    const go = e.target.closest('[data-go]');
+    if (go) return open(go.dataset.go);
+    if (e.target.closest('[data-back]')) back();
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
+})();
+</script>
+</body>
+</html>
